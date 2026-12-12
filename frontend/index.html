@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hostel-Mess | Online Food Managing System</title>
+  <meta name="description" content="Hostel Mess Management System: daily menu, meal ordering and skipping, kitchen dashboard and reports.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ========== HEADER ========== -->
+  <header>
+    <div class="brand">Hostel<span>-Mess</span></div>
+    <nav id="nav" class="hidden"></nav>
+    <div class="top-right">
+      <span id="topUser">Online Food Managing System</span>
+      <button id="logoutBtn" class="outline small hidden" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ========== LOGIN / REGISTER ========== -->
+    <section id="loginView" class="card login hidden">
+      <h1>Welcome to Hostel-Mess</h1>
+      <p class="muted">Sign in to manage your daily meals</p>
+
+      <div class="tabs">
+        <button id="signinTab" class="active" onclick="showAuthTab('signin')">Sign in</button>
+        <button id="registerTab" onclick="showAuthTab('register')">New student</button>
+      </div>
+
+      <form id="signinForm" onsubmit="login(event)">
+        <label for="username">Username</label>
+        <input id="username" autocomplete="username" placeholder="Enter username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="Enter password" required>
+        <button class="primary full" type="submit">Login</button>
+        <div class="hint">
+          Demo accounts (password <b>1234</b>):
+          <div class="chips">
+            <button type="button" class="chip" onclick="fillDemo('suraj')">Student · suraj</button>
+            <button type="button" class="chip" onclick="fillDemo('kitchen')">Kitchen · kitchen</button>
+            <button type="button" class="chip" onclick="fillDemo('admin')">Admin · admin</button>
+          </div>
+        </div>
+      </form>
+
+      <form id="registerForm" class="hidden" onsubmit="register(event)">
+        <label for="regName">Full name</label>
+        <input id="regName" required maxlength="100" placeholder="e.g. Rohan Mishra">
+        <div class="two">
+          <div>
+            <label for="regUsername">Username</label>
+            <input id="regUsername" required pattern="[a-zA-Z0-9._]{3,30}" placeholder="rohan">
+          </div>
+          <div>
+            <label for="regRoom">Room no.</label>
+            <input id="regRoom" required maxlength="10" placeholder="214">
+          </div>
+        </div>
+        <label for="regEmail">Email (optional)</label>
+        <input id="regEmail" type="email" maxlength="120" placeholder="you@example.com">
+        <label for="regPassword">Password</label>
+        <input id="regPassword" type="password" required minlength="6" placeholder="At least 6 characters">
+        <button class="primary full" type="submit">Create account</button>
+      </form>
+
+      <p id="loginError" class="error"></p>
+    </section>
+
+    <!-- ========== APP (all role screens render here) ========== -->
+    <section id="appView" class="hidden"></section>
+
+    <div id="loading" class="loading">Loading…</div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- ========== FOOTER ========== -->
+  <footer>Team OneD · B.Tech CSE Major Project · SDBCT Indore</footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
