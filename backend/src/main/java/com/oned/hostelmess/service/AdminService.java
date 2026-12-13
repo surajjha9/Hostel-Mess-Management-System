@@ -55,6 +55,19 @@ public class AdminService {
     }
 
     @Transactional
+    public UserDto updateUser(Long id, UpdateUserRequest req) {
+        User u = users.findById(id).orElseThrow(() -> ApiException.notFound("User not found"));
+        String room = AuthService.blankToNull(req.roomNumber());
+        if (u.getRole() == Role.STUDENT && room == null) {
+            throw ApiException.badRequest("Room number is required for students");
+        }
+        u.setName(req.name().trim());
+        u.setEmail(AuthService.blankToNull(req.email()));
+        u.setRoomNumber(room);
+        return UserDto.from(u);
+    }
+
+    @Transactional
     public UserDto setActive(Long id, boolean active, AuthUser me) {
         if (id.equals(me.id()) && !active) throw ApiException.badRequest("You cannot deactivate your own account");
         User u = users.findById(id).orElseThrow(() -> ApiException.notFound("User not found"));
