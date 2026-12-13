@@ -1,5 +1,5 @@
 # Render Blueprint: New + > Blueprint > select this repo.
-# Fill DB_URL / DB_USERNAME / DB_PASSWORD with your MySQL details (e.g. Aiven free MySQL).
+# Fill DB_URL / DB_USERNAME / DB_PASSWORD with your PostgreSQL connection details.
 services:
   - type: web
     name: hostel-mess
@@ -8,7 +8,7 @@ services:
     healthCheckPath: /api/health
     envVars:
       - key: SPRING_PROFILES_ACTIVE
-        value: mysql
+        value: postgresql
       - key: DB_URL
         sync: false
       - key: DB_USERNAME
