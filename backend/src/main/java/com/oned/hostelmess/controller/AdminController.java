@@ -40,6 +40,12 @@ public class AdminController {
         return ResponseEntity.status(HttpStatus.CREATED).body(admin.create(req));
     }
 
+    @PutMapping("/users/{id}")
+    @Operation(summary = "Update a user's name, email and room number")
+    public UserDto updateUser(@PathVariable Long id, @Valid @RequestBody UpdateUserRequest req) {
+        return admin.updateUser(id, req);
+    }
+
     @PatchMapping("/users/{id}/active")
     @Operation(summary = "Activate or deactivate an account")
     public UserDto setActive(@PathVariable Long id, @RequestBody ActiveRequest req, @AuthenticationPrincipal AuthUser me) {
