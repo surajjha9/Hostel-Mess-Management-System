@@ -626,10 +626,11 @@ async function renderUsers() {
       <div class="form-grid">
         <input id="uName" required maxlength="100" placeholder="Full name">
         <input id="uUsername" required pattern="[a-zA-Z0-9._]{3,30}" placeholder="Username">
+        <input id="uEmail" type="email" maxlength="120" placeholder="Email (optional)">
         <input id="uPassword" type="password" required minlength="6" placeholder="Password (6+)">
         <select id="uRole"><option value="STUDENT">Student</option><option value="KITCHEN">Kitchen</option><option value="ADMIN">Admin</option></select>
-        <input id="uRoom" maxlength="10" placeholder="Room (students)">
-        <button class="primary" type="submit">Add</button>
+        <input id="uRoom" maxlength="10" placeholder="Room (required for students)">
+        <button class="primary" type="submit">Add user</button>
       </div>
     </form>
     <div class="card"><div class="table-wrap"><table>
@@ -640,6 +641,7 @@ async function renderUsers() {
         <td>${escapeHtml(u.roomNumber || "—")}</td>
         <td>${u.active ? "Active" : "Inactive"}</td>
         <td>
+          <button class="small-btn" onclick="editUser(${u.id})">Edit details</button>
           <button class="small-btn" onclick="toggleUser(${u.id}, ${!u.active})">${u.active ? "Deactivate" : "Activate"}</button>
           <button class="small-btn" onclick="resetPassword(${u.id}, '${escapeHtml(u.username)}')">Reset password</button>
         </td></tr>`).join("")}
@@ -649,9 +651,37 @@ async function renderUsers() {
 async function createUser(e) {
   e.preventDefault();
   await run(() => Api.post("/api/admin/users", {
-    name: $("uName").value.trim(), username: $("uUsername").value.trim(), password: $("uPassword").value,
-    role: $("uRole").value, roomNumber: $("uRoom").value.trim() || null
+    name: $("uName").value.trim(),
+    username: $("uUsername").value.trim(),
+    email: $("uEmail").value.trim() || null,
+    password: $("uPassword").value,
+    role: $("uRole").value,
+    roomNumber: $("uRoom").value.trim() || null
   }), "User created");
+  renderUsers();
+}
+
+async function editUser(id) {
+  const list = await Api.get("/api/admin/users");
+  const user = list.find(u => u.id === id);
+  if (!user) return toast("User not found. Refresh and try again.", "err");
+
+  const name = prompt("Full name:", user.name);
+  if (name === null) return;
+  if (!name.trim()) return toast("Name cannot be empty", "err");
+
+  const room = prompt("Room number (required for students):", user.roomNumber || "");
+  if (room === null) return;
+  if (user.role === "STUDENT" && !room.trim()) return toast("Room number is required for students", "err");
+
+  const email = prompt("Email (optional):", user.email || "");
+  if (email === null) return;
+
+  await run(() => Api.put("/api/admin/users/" + id, {
+    name: name.trim(),
+    roomNumber: room.trim() || null,
+    email: email.trim() || null
+  }), "User details updated");
   renderUsers();
 }
 
@@ -662,7 +692,8 @@ async function toggleUser(id, active) {
 
 async function resetPassword(id, username) {
   const pw = prompt(`New password for @${username} (min 6 characters):`);
-  if (!pw) return;
+  if (pw === null || !pw) return;
+  if (pw.length < 6) return toast("Password must be at least 6 characters", "err");
   await run(() => Api.put(`/api/admin/users/${id}/password`, { newPassword: pw }), "Password reset");
 }
 
