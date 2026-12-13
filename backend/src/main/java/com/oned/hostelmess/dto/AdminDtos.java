@@ -26,6 +26,12 @@ public final class AdminDtos {
             @Size(max = 10) String roomNumber) {
     }
 
+    public record UpdateUserRequest(
+            @NotBlank @Size(max = 100) String name,
+            @Email @Size(max = 120) String email,
+            @Size(max = 10) String roomNumber) {
+    }
+
     public record ActiveRequest(boolean active) {
     }
 
